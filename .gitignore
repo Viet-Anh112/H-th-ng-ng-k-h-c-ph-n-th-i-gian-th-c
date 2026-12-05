@@ -24,3 +24,8 @@ bld/
 
 # Dotnet local tools
 .dotnet/
+
+# SQLite databases
+*.db
+*.db-shm
+*.db-wal

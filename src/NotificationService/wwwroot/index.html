@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Số chỗ còn lại</title>
+  <style>
+    body { font-family: sans-serif; max-width: 480px; margin: 40px auto; }
+    .box { border: 1px solid #ccc; border-radius: 8px; padding: 16px; margin-top: 12px; }
+    .num { font-size: 32px; font-weight: bold; }
+    #status { color: #666; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h2>Theo dõi số chỗ</h2>
+  <p id="status">Đang kết nối...</p>
+
+  <label>Mã lớp học phần:
+    <input id="courseId" type="number" value="1" min="1" style="width:60px">
+  </label>
+  <button id="btn">Theo dõi</button>
+
+  <div class="box">
+    Lớp <span id="cid">-</span>: còn <span class="num" id="remain">?</span> chỗ
+    <div id="last"></div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+  <script>
+    const conn = new signalR.HubConnectionBuilder()
+      .withUrl("/hubs/seats")
+      .withAutomaticReconnect()
+      .build();
+
+    let current = null;
+
+    conn.on("SeatsChanged", d => {
+      document.getElementById("remain").textContent = d.remainingSeats;
+      document.getElementById("last").textContent =
+        d.eventType + " lúc " + new Date(d.occurredAt).toLocaleTimeString();
+    });
+
+    conn.onreconnected(() => { if (current) conn.invoke("Subscribe", current); });
+
+    async function follow() {
+      const id = parseInt(document.getElementById("courseId").value);
+      if (current) await conn.invoke("Unsubscribe", current);
+      await conn.invoke("Subscribe", id);
+      current = id;
+      document.getElementById("cid").textContent = id;
+    }
+
+    document.getElementById("btn").onclick = follow;
+
+    conn.start()
+      .then(() => { document.getElementById("status").textContent = "Đã kết nối"; return follow(); })
+      .catch(e => document.getElementById("status").textContent = "Lỗi: " + e);
+  </script>
+</body>
+</html>
