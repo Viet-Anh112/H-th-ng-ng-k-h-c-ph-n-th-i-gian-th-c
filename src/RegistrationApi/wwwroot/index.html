@@ -149,6 +149,7 @@
                             </div>
                         </div>
                     </form>
+                    <div id="actionAlert" class="mt-3" style="display: none;"></div>
                 </div>
             </div>
         </div>
@@ -191,8 +192,8 @@
         </div>
     </div>
 
-    <!-- Console Log & Sự Kiện RabbitMQ -->
-    <div class="card">
+    <!-- Console Log & Sự Kiện RabbitMQ (Ẩn mặc định cho gọn giao diện) -->
+    <div class="card d-none" id="consoleLogCard">
         <div class="card-header d-flex justify-content-between align-items-center bg-dark text-white">
             <span><i class="bi bi-terminal-fill text-warning me-2"></i>Nhật Ký Gọi API & Sự Kiện RabbitMQ Thời Gian Thực</span>
             <div>
@@ -338,6 +339,7 @@ async function registerStudent(studentId, courseId) {
         });
         const data = await res.json();
         if (res.status === 201) {
+            showActionAlert('success', `Đăng ký thành công cho sinh viên ${data.studentId} (Mã đơn #${data.id}).`);
             appendLog('SUCCESS', `201 Created (Đăng ký thành công)`, data);
             appendLog('RABBITMQ', `Phát sự kiện RegistrationCreated lên sàn registration.events:`, {
                 eventType: 'RegistrationCreated',
@@ -346,6 +348,7 @@ async function registerStudent(studentId, courseId) {
                 status: data.status
             });
         } else {
+            showActionAlert('danger', data?.title || `Không thể đăng ký (Mã lỗi ${res.status}).`);
             appendLog('WARN', `${res.status} ${res.statusText}`, data);
         }
         await loadCourses();
@@ -364,6 +367,7 @@ async function cancelRegistration(id) {
         const res = await fetch(`/registrations/${id}`, { method: 'DELETE' });
         const data = await res.json();
         if (res.status === 200) {
+            showActionAlert('success', `Đã hủy đơn đăng ký #${data.id} và trả lại 1 chỗ trống.`);
             appendLog('SUCCESS', `200 OK (Hủy thành công, đã hoàn trả lại 1 chỗ)`, data);
             appendLog('RABBITMQ', `Phát sự kiện RegistrationCancelled lên sàn registration.events:`, {
                 eventType: 'RegistrationCancelled',
@@ -371,6 +375,7 @@ async function cancelRegistration(id) {
                 courseId: data.courseId
             });
         } else {
+            showActionAlert('danger', data?.title || `Không thể hủy đơn (Mã lỗi ${res.status}).`);
             appendLog('WARN', `${res.status} ${res.statusText}`, data);
         }
         await loadCourses();
@@ -396,6 +401,7 @@ async function resetAllData() {
     try {
         const res = await fetch('/registrations/reset-test-data', { method: 'POST' });
         const data = await res.json();
+        showActionAlert('success', data.message || 'Đã reset dữ liệu về ban đầu.');
         appendLog('SUCCESS', `Reset thành công`, data);
         await loadCourses();
         await loadRegistrations();
@@ -474,7 +480,18 @@ async function runAllAutoTests() {
     await new Promise(r => setTimeout(r, 600));
     await testCase6();
 
-    progressDiv.innerHTML = '<div class="alert alert-success py-2 mb-0"><i class="bi bi-check-circle-fill me-1"></i>Hoàn thành 6 ca test tự động! Kiểm tra chi tiết log phản hồi bên dưới.</div>';
+    progressDiv.innerHTML = '<div class="alert alert-success py-2 mb-0"><i class="bi bi-check-circle-fill me-1"></i>Hoàn thành 6 ca test tự động!</div>';
+}
+
+function showActionAlert(type, message) {
+    const alertDiv = document.getElementById('actionAlert');
+    if (!alertDiv) return;
+    const icon = type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill';
+    alertDiv.style.display = 'block';
+    alertDiv.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show py-2 mb-0" role="alert">
+        <i class="bi ${icon} me-2"></i>${message}
+        <button type="button" class="btn-close py-2" onclick="document.getElementById('actionAlert').style.display='none'"></button>
+    </div>`;
 }
 
 function appendLog(type, title, data) {
