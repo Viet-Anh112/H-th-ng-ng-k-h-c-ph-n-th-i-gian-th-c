@@ -158,9 +158,15 @@
             <div class="card mb-4">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <span><i class="bi bi-card-checklist text-primary me-2"></i>Danh Sách Đơn Đăng Ký (Từ RegistrationDb)</span>
-                    <button class="btn btn-sm btn-outline-primary" onclick="loadRegistrations()">
-                        <i class="bi bi-arrow-repeat"></i> Làm mới
-                    </button>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" id="toggleShowCancelled" onchange="loadRegistrations()">
+                            <label class="form-check-label small fw-normal text-muted" for="toggleShowCancelled">Hiện đơn đã hủy</label>
+                        </div>
+                        <button class="btn btn-sm btn-outline-primary" onclick="loadRegistrations()">
+                            <i class="bi bi-arrow-repeat"></i> Làm mới
+                        </button>
+                    </div>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
@@ -273,12 +279,14 @@ async function loadStudents() {
 async function loadRegistrations() {
     try {
         const res = await fetch('/registrations');
-        const regs = await res.json();
+        const allRegs = await res.json();
+        const showCancelled = document.getElementById('toggleShowCancelled')?.checked;
+        const regs = showCancelled ? allRegs : allRegs.filter(r => r.status === 'Active');
         const tbody = document.getElementById('registrationsTableBody');
         tbody.innerHTML = '';
 
         if (!regs || regs.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Chưa có lượt đăng ký nào.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Chưa có lượt đăng ký nào đang hoạt động.</td></tr>';
             return;
         }
 
