@@ -3,488 +3,1371 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảng Điều Khiển Kiểm Thử - Hệ Thống Đăng Ký Học Phần</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+    <title>Cổng thông tin đăng ký tín chỉ - ĐH CNTT &amp; TT Thái Nguyên</title>
     <style>
-        body { background-color: #f0f2f5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-        .card { border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); border: none; margin-bottom: 20px; }
-        .card-header { background-color: #fff; border-bottom: 1px solid #edf2f7; font-weight: 600; padding: 14px 20px; border-radius: 12px 12px 0 0 !important; }
-        .badge-capacity { font-size: 0.95rem; padding: 6px 12px; border-radius: 20px; }
-        pre.console-log { background: #1a1e24; color: #a6e22e; border-radius: 10px; padding: 16px; font-size: 0.88rem; max-height: 380px; overflow-y: auto; font-family: 'Consolas', 'Courier New', monospace; }
-        .log-time { color: #6c757d; }
-        .log-req { color: #66d9ef; font-weight: bold; }
-        .log-success { color: #a6e22e; font-weight: bold; }
-        .log-warn { color: #fd971f; font-weight: bold; }
-        .log-err { color: #f92672; font-weight: bold; }
-        .log-event { color: #ae81ff; font-weight: bold; }
-        .table th { background-color: #f8fafc; color: #475569; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
-        .btn-test { font-size: 0.85rem; font-weight: 600; }
+        :root {
+            --bg-page: #f4f6f9;
+            --bg-white: #ffffff;
+            --border-color: #e2e6ec;
+            --border-light: #edf0f4;
+            --text-dark: #22303c;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --blue-tab-bg: #cde2f7;
+            --blue-tab-text: #1b365d;
+            --blue-selected-row: #cfe2f9;
+            --badge-blue: #1e88e5;
+            --btn-teal-border: #78a8c0;
+            --btn-teal-text: #3b7694;
+            --btn-red-border: #d96b6b;
+            --btn-red-text: #c9302c;
+            --danger-red: #d32f2f;
+            --success-green: #22a055;
+            --warn-yellow-bg: #fff8d6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-body);
+            font-size: 12.5px;
+            line-height: 1.35;
+            min-height: 100vh;
+        }
+
+        /* ================= TOP HEADER ================= */
+        .portal-header {
+            width: 100%;
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border-color);
+            padding: 6px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .ictu-logo {
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+        }
+
+        .brand-titles {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            min-width: 0;
+        }
+
+        .brand-uni {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: 0.1px;
+            text-transform: uppercase;
+        }
+
+        .brand-portal {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-dark);
+            text-transform: uppercase;
+        }
+
+        .header-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .header-top-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .nav-link:hover {
+            background: #eef4fb;
+        }
+
+        .nav-link.active {
+            background: var(--blue-tab-bg);
+            color: var(--blue-tab-text);
+            padding: 5px 14px;
+        }
+
+        .period-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #c62828;
+            font-size: 11.5px;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .period-count {
+            position: absolute;
+            top: -10px;
+            right: 0;
+            font-size: 10.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .timer-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-dark);
+            font-size: 12.5px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .status-ready {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--success-green);
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #22c55e;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 8px;
+        }
+
+        .header-bottom-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+        }
+
+        .student-profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            background: transparent;
+            text-align: left;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .student-profile-btn:hover {
+            background: #f1f6fc;
+            border-color: #d6e4f2;
+        }
+
+        .student-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #d0e5fa;
+            color: #1976d2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .student-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.25;
+        }
+
+        .student-name {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .student-class {
+            font-size: 11px;
+            color: var(--text-muted);
+            max-width: 245px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .hamburger-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: var(--text-dark);
+            padding: 4px 6px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hamburger-btn:hover {
+            background: #edf2f7;
+        }
+
+        /* Dropdown Menus */
+        .dropdown-panel {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            background: #fff;
+            border: 1px solid #d5dde6;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+            min-width: 260px;
+            z-index: 1000;
+            display: none;
+            padding: 6px 0;
+        }
+
+        .dropdown-panel.open {
+            display: block;
+        }
+
+        .dropdown-title {
+            padding: 6px 14px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 8px 14px;
+            font-size: 12.5px;
+            color: var(--text-dark);
+            background: transparent;
+            border: none;
+            text-align: left;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .dropdown-item:hover {
+            background: #f0f6fc;
+        }
+
+        .dropdown-item.active-student {
+            background: #e3f0fc;
+            font-weight: 700;
+            color: #1565c0;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: var(--border-light);
+            margin: 4px 0;
+        }
+
+        /* ================= MAIN WRAPPER ================= */
+        .main-wrapper {
+            width: 100%;
+            padding: 0 14px 18px 14px;
+        }
+
+        /* ================= REGISTERED SECTION ================= */
+        .registered-toolbar {
+            width: 100%;
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border-color);
+            padding: 7px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .registered-toolbar-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .ictu-select {
+            height: 30px;
+            padding: 0 28px 0 10px;
+            font-size: 12.5px;
+            color: var(--text-body);
+            background-color: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 9px center;
+        }
+
+        .ictu-select:focus {
+            border-color: #5b9bd5;
+        }
+
+        .select-wide {
+            min-width: 210px;
+        }
+
+        .select-medium {
+            min-width: 140px;
+        }
+
+        .credit-summary {
+            color: var(--danger-red);
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .registered-card {
+            width: 100%;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-top: none;
+            margin-bottom: 12px;
+            overflow-x: auto;
+        }
+
+        /* ================= TABLES ================= */
+        table.ictu-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-white);
+            font-size: 12px;
+        }
+
+        table.ictu-table thead th {
+            background-color: #f7f8fa;
+            color: var(--text-dark);
+            font-weight: 600;
+            text-align: center;
+            padding: 7px 5px;
+            border: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        table.ictu-table tbody td {
+            padding: 7px 5px;
+            border: 1px solid var(--border-light);
+            vertical-align: middle;
+            color: var(--text-body);
+        }
+
+        .empty-state-cell {
+            text-align: center;
+            padding: 32px 12px !important;
+            color: var(--text-muted) !important;
+            font-size: 12.5px;
+        }
+
+        /* ================= BOTTOM SPLIT SECTION ================= */
+        .catalog-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 12px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        .section-tab-title {
+            background: var(--blue-tab-bg);
+            color: var(--blue-tab-text);
+            font-size: 12.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 8px 16px;
+            border-radius: 3px 3px 0 0;
+            display: inline-block;
+            letter-spacing: 0.2px;
+        }
+
+        .catalog-filters {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 4px;
+        }
+
+        .split-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 47fr) minmax(0, 53fr);
+            gap: 12px;
+            align-items: start;
+            width: 100%;
+        }
+
+        @media (max-width: 1024px) {
+            .split-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        /* Left Panel: Course List */
+        .left-panel {
+            min-width: 0;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            max-height: 450px;
+            overflow-y: auto;
+            overflow-x: auto;
+        }
+
+        .left-panel table.ictu-table tbody tr {
+            cursor: pointer;
+            transition: background-color 0.12s;
+        }
+
+        .left-panel table.ictu-table tbody tr:hover {
+            background-color: #f4f9ff;
+        }
+
+        .left-panel table.ictu-table tbody tr.selected-row {
+            background-color: var(--blue-selected-row);
+        }
+
+        .left-panel table.ictu-table tbody tr.selected-row td {
+            font-weight: 700;
+            color: var(--text-dark);
+            border-color: #bbd4f0;
+        }
+
+        .course-title-cell {
+            text-align: left;
+            min-width: 135px;
+        }
+
+        .course-badge {
+            display: inline-block;
+            background: var(--badge-blue);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 2px 7px;
+            border-radius: 3px;
+            margin-top: 4px;
+            line-height: 1.3;
+        }
+
+        .num-cell {
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .money-cell {
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        /* Action Buttons matching screenshot */
+        .btn-chon {
+            background: #ffffff;
+            border: 1px solid var(--btn-teal-border);
+            color: var(--btn-teal-text);
+            border-radius: 4px;
+            padding: 4px 11px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.12s;
+        }
+
+        .btn-chon:hover {
+            background: #eaf4fa;
+            border-color: #4f8aa8;
+        }
+
+        .btn-bo-chon {
+            background: transparent;
+            border: 1px solid var(--btn-red-border);
+            color: var(--btn-red-text);
+            border-radius: 4px;
+            padding: 4px 9px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            line-height: 1.25;
+            min-width: 48px;
+            transition: all 0.12s;
+        }
+
+        .btn-bo-chon:hover {
+            background: rgba(217, 83, 79, 0.1);
+        }
+
+        .btn-dangky {
+            background: #1976d2;
+            border: 1px solid #1565c0;
+            color: #ffffff;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.12s;
+        }
+
+        .btn-dangky:hover {
+            background: #1565c0;
+        }
+
+        .btn-dangky:disabled {
+            background: #cbd5e1;
+            border-color: #cbd5e1;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .btn-huy {
+            background: #fff;
+            border: 1px solid var(--btn-red-border);
+            color: var(--btn-red-text);
+            border-radius: 4px;
+            padding: 3px 9px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-huy:hover {
+            background: #fdecec;
+        }
+
+        /* Right Panel: Credit Classes */
+        .right-panel {
+            min-width: 0;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .right-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding-right: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .btn-reload {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #ffffff;
+            border: 1px solid var(--btn-teal-border);
+            color: var(--btn-teal-text);
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn-reload:hover {
+            background: #edf6fb;
+        }
+
+        .right-table-scroll {
+            overflow-x: auto;
+            padding: 10px 10px 6px 10px;
+        }
+
+        .right-table-scroll::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .right-table-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+
+        .right-table-scroll::-webkit-scrollbar-thumb {
+            background: #7b8794;
+            border-radius: 4px;
+        }
+
+        .row-unavailable {
+            background-color: var(--warn-yellow-bg) !important;
+        }
+
+        .seats-remaining {
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .seats-full {
+            font-weight: 700;
+            color: var(--danger-red);
+        }
+
+        .right-panel-note {
+            font-size: 11.5px;
+            font-style: italic;
+            color: var(--text-muted);
+            text-align: right;
+            padding: 6px 12px 10px 12px;
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 380px;
+        }
+
+        .toast-msg {
+            padding: 10px 14px;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 12.5px;
+            font-weight: 500;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            animation: slideIn 0.2s ease-out;
+        }
+
+        .toast-success { background: #1e874b; }
+        .toast-error { background: #c62828; }
+        .toast-info { background: #1976d2; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
-<body class="py-4">
-<div class="container-fluid px-4" style="max-width: 1440px;">
-    <!-- Header -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom">
-        <div>
-            <h3 class="fw-bold text-primary mb-1">
-                <i class="bi bi-mortarboard-fill me-2"></i>Hệ Thống Đăng Ký Học Phần Thời Gian Thực
-            </h3>
-            <p class="text-muted mb-0">
-                Giao diện kiểm thử trực quan tích hợp <strong>gRPC CapacityService (5100)</strong> + <strong>REST RegistrationApi (5200)</strong> + <strong>RabbitMQ (5672)</strong>
-            </p>
+<body>
+
+    <!-- ================= TOP HEADER ================= -->
+    <header class="portal-header">
+        <div class="header-left">
+            <!-- ICTU Circular Logo SVG -->
+            <svg class="ictu-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="ICTU Logo">
+                <circle cx="50" cy="50" r="47" fill="#ffffff" stroke="#1565c0" stroke-width="3.5"/>
+                <circle cx="50" cy="50" r="41" fill="none" stroke="#1e88e5" stroke-width="1.5" stroke-dasharray="3 2"/>
+                <circle cx="50" cy="50" r="31" fill="#0d47a1"/>
+                <!-- Open Book & Globe emblem -->
+                <path d="M27 56 Q50 48 73 56 L73 66 Q50 58 27 66 Z" fill="#ffffff"/>
+                <path d="M50 52 L50 63" stroke="#0d47a1" stroke-width="1.8"/>
+                <circle cx="50" cy="39" r="10" fill="none" stroke="#90caf9" stroke-width="2"/>
+                <ellipse cx="50" cy="39" rx="5" ry="10" fill="none" stroke="#90caf9" stroke-width="1.5"/>
+                <line x1="40" y1="39" x2="60" y2="39" stroke="#90caf9" stroke-width="1.5"/>
+                <text x="50" y="88" text-anchor="middle" font-size="9" font-weight="700" fill="#0d47a1" font-family="Arial, sans-serif">ICTU</text>
+            </svg>
+            <div class="brand-titles">
+                <div class="brand-uni">ĐẠI HỌC CÔNG NGHỆ THÔNG TIN &amp; TRUYỀN THÔNG THÁI NGUYÊN</div>
+                <div class="brand-portal">CỔNG THÔNG TIN ĐĂNG KÝ TÍN CHỈ</div>
+            </div>
         </div>
-        <div class="d-flex gap-2 mt-2 mt-md-0">
-            <a href="/swagger" class="btn btn-outline-primary" target="_blank">
-                <i class="bi bi-file-code me-1"></i> Swagger UI
-            </a>
-            <a href="http://localhost:5002" class="btn btn-outline-info" target="_blank">
-                <i class="bi bi-broadcast me-1"></i> Theo dõi chỗ (5002)
-            </a>
-            <a href="http://localhost:15672" class="btn btn-outline-warning" target="_blank">
-                <i class="bi bi-cpu me-1"></i> RabbitMQ UI (guest/guest)
-            </a>
-            <a href="https://github.com/Viet-Anh112/H-th-ng-ng-k-h-c-ph-n-th-i-gian-th-c" class="btn btn-outline-dark" target="_blank">
-                <i class="bi bi-github me-1"></i> GitHub
-            </a>
+
+        <div class="header-right">
+            <div class="header-top-row">
+                <a class="nav-link" href="javascript:void(0)" onclick="refreshAll()">Trang chủ</a>
+                <a class="nav-link active" href="javascript:void(0)">Đăng ký tín chỉ</a>
+
+                <div class="period-badge" title="Ngày hiện tại (thời gian thực)">
+                    <span class="period-count" id="registeredCountBadge">0</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#c62828" stroke-width="2.2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span id="realtimeDate">--/--/----</span>
+                </div>
+
+                <div class="timer-badge" title="Giờ hiện tại (thời gian thực)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 15 15"></polyline>
+                    </svg>
+                    <span id="sessionTimer">--:--:--</span>
+                </div>
+
+                <div class="status-ready" id="connectionStatus">
+                    <span class="status-dot">✓</span>
+                    <span>Sẵn sàng</span>
+                </div>
+            </div>
+
+            <div class="header-bottom-row">
+                <button class="student-profile-btn" id="studentProfileBtn" onclick="toggleDropdown('studentDropdown')" title="Nhấn để chuyển sinh viên">
+                    <div class="student-avatar">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                        </svg>
+                    </div>
+                    <div class="student-info">
+                        <span class="student-name" id="currentStudentName">Đang tải sinh viên...</span>
+                        <span class="student-class">Lớp: CNTT K23M - Khoa: Khoa Công nghệ thông tin</span>
+                    </div>
+                </button>
+
+                <button class="hamburger-btn" id="menuBtn" onclick="toggleDropdown('utilityDropdown')" title="Tiện ích hệ thống">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+
+                <!-- Student Switcher Dropdown -->
+                <div class="dropdown-panel" id="studentDropdown">
+                    <div class="dropdown-title">Chuyển sinh viên đăng nhập</div>
+                    <div id="studentDropdownList"></div>
+                </div>
+
+                <!-- Utility Menu Dropdown -->
+                <div class="dropdown-panel" id="utilityDropdown">
+                    <div class="dropdown-title">Tiện ích kiểm thử hệ thống</div>
+                    <button class="dropdown-item" onclick="toggleShowCancelled()">
+                        <span>Hiển thị đơn đã hủy</span>
+                        <input type="checkbox" id="chkShowCancelled" style="pointer-events:none;">
+                    </button>
+                    <button class="dropdown-item" onclick="resetAllData()">
+                        <span style="color:#c62828; font-weight:600;">Reset dữ liệu kiểm thử</span>
+                    </button>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="/swagger" target="_blank">Swagger UI (REST API) ↗</a>
+                    <a class="dropdown-item" href="http://localhost:5002" target="_blank">Theo dõi chỗ Realtime (5002) ↗</a>
+                    <a class="dropdown-item" href="http://localhost:15672" target="_blank">RabbitMQ Management ↗</a>
+                </div>
+            </div>
         </div>
+    </header>
+
+    <!-- ================= REGISTERED CLASSES TOOLBAR ================= -->
+    <div class="registered-toolbar">
+        <span class="registered-toolbar-title">Danh sách các lớp tín chỉ đã đăng ký</span>
+        <select class="ictu-select select-wide" id="filterRegisteredType" onchange="renderRegisteredTable()">
+            <option value="all">Tất cả hình thức</option>
+            <option value="Học chính khoá">Học chính khoá</option>
+            <option value="Học cải thiện">Học cải thiện</option>
+        </select>
+        <span class="credit-summary" id="creditSummaryText">
+            Số tín chỉ được đăng ký: tối thiểu: 0, tối đa: 25, đã đăng ký: 0
+        </span>
     </div>
 
-    <!-- Main Content Grid -->
-    <div class="row">
-        <!-- Cột trái: Quản lý học phần & Form đăng ký -->
-        <div class="col-lg-6">
-            <!-- Bảng danh sách lớp học -->
-            <div class="card mb-4">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-book-half text-primary me-2"></i>Danh Sách Lớp Học Phần (Từ CapacityService qua gRPC)</span>
-                    <button class="btn btn-sm btn-outline-primary" onclick="loadCourses()">
-                        <i class="bi bi-arrow-repeat"></i> Tải lại
+    <div class="main-wrapper">
+        <!-- ================= TOP TABLE: REGISTERED CLASSES ================= -->
+        <div class="registered-card">
+            <table class="ictu-table">
+                <thead>
+                    <tr>
+                        <th rowspan="2" style="width:34px;">STT</th>
+                        <th rowspan="2" style="width:82px;">Mã học phần</th>
+                        <th rowspan="2">Tên học phần</th>
+                        <th rowspan="2" style="width:52px;">Số tín chỉ</th>
+                        <th rowspan="2">Tên lớp</th>
+                        <th rowspan="2" style="width:92px;">Loại lớp</th>
+                        <th colspan="4">Thời khóa biểu</th>
+                        <th rowspan="2" style="width:98px;">Giáo viên</th>
+                        <th rowspan="2" style="width:74px;">Số tiền</th>
+                        <th rowspan="2" style="width:74px;">Miễn giảm</th>
+                        <th rowspan="2" style="width:70px;">Phải nộp</th>
+                        <th rowspan="2" style="width:54px;">#</th>
+                    </tr>
+                    <tr>
+                        <th style="width:86px;">Thời gian</th>
+                        <th style="width:34px;">Thứ</th>
+                        <th style="width:46px;">Tiết</th>
+                        <th style="width:56px;">Phòng</th>
+                    </tr>
+                </thead>
+                <tbody id="registeredTableBody">
+                    <tr>
+                        <td colspan="15" class="empty-state-cell">Bạn chưa đăng ký lớp nào trong đợt này.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ================= BOTTOM SPLIT HEADER & FILTERS ================= -->
+        <div class="catalog-topbar">
+            <div class="section-tab-title">DANH SÁCH HỌC PHẦN ĐĂNG KÝ HỌC</div>
+            <div class="catalog-filters">
+                <select class="ictu-select select-wide" id="filterCourseType" onchange="renderCourseCatalog()">
+                    <option value="all">Tất cả hình thức</option>
+                    <option value="Học lần đầu">Học lần đầu</option>
+                    <option value="Học lại">Học lại</option>
+                </select>
+                <select class="ictu-select select-medium" id="filterClassGroup" onchange="renderCourseCatalog()">
+                    <option value="all">-- Chọn nhóm lớp --</option>
+                    <option value="CNTT K23M">CNTT K23M</option>
+                    <option value="CNTT K23N">CNTT K23N</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- ================= BOTTOM SPLIT PANELS ================= -->
+        <div class="split-grid">
+            <!-- LEFT PANEL: COURSES LIST -->
+            <div class="left-panel">
+                <table class="ictu-table">
+                    <tbody id="courseCatalogBody">
+                        <tr>
+                            <td colspan="8" class="empty-state-cell">Đang tải danh sách học phần...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- RIGHT PANEL: CREDIT CLASSES FOR SELECTED COURSE -->
+            <div class="right-panel">
+                <div class="right-panel-header">
+                    <div class="section-tab-title">DANH SÁCH CÁC LỚP TÍN CHỈ ĐƯỢC LỰA CHỌN ĐĂNG KÝ</div>
+                    <button class="btn-reload" onclick="refreshAll()" title="Tải lại dữ liệu từ hệ thống">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                        </svg>
+                        Tải lại
                     </button>
                 </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Mã Lớp</th>
-                                    <th>Tên Học Phần</th>
-                                    <th class="text-center">Sức Chứa</th>
-                                    <th class="text-center">Đã ĐK</th>
-                                    <th class="text-center">Còn Lại</th>
-                                    <th class="text-end">Chọn nhanh</th>
-                                </tr>
-                            </thead>
-                            <tbody id="coursesTableBody">
-                                <tr><td colspan="7" class="text-center py-4 text-muted">Đang tải dữ liệu...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Form đăng ký thủ công -->
-            <div class="card">
-                <div class="card-header">
-                    <i class="bi bi-pencil-square text-success me-2"></i>Thực Hiện Đăng Ký Học Phần Trực Tiếp
+                <div class="right-table-scroll">
+                    <table class="ictu-table" style="min-width: 780px;">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" style="width:40px;">STT</th>
+                                <th rowspan="2" style="min-width:165px;">Tên lớp</th>
+                                <th colspan="4">Thời khóa biểu</th>
+                                <th rowspan="2" style="width:95px;">Giáo viên</th>
+                                <th rowspan="2" style="width:65px;">Còn trống</th>
+                                <th rowspan="2" style="width:82px;">Số tiền</th>
+                                <th rowspan="2" style="width:82px;">Miễn giảm</th>
+                                <th rowspan="2" style="width:82px;">Phải nộp</th>
+                                <th rowspan="2" style="width:82px;">#</th>
+                            </tr>
+                            <tr>
+                                <th style="width:95px;">Thời gian</th>
+                                <th style="width:38px;">Thứ</th>
+                                <th style="width:48px;">Tiết</th>
+                                <th style="width:60px;">Phòng</th>
+                            </tr>
+                        </thead>
+                        <tbody id="creditClassesBody">
+                            <tr>
+                                <td colspan="12" class="empty-state-cell">Vui lòng chọn một học phần ở danh sách bên trái.</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
-                <div class="card-body">
-                    <form id="registrationForm" onsubmit="handleManualRegister(event)">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">1. Chọn Sinh Viên:</label>
-                                <select class="form-select" id="selectStudent" required>
-                                    <option value="" disabled selected>-- Chọn sinh viên --</option>
-                                </select>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">2. Chọn Lớp Học Phần:</label>
-                                <select class="form-select" id="selectCourse" required>
-                                    <option value="" disabled selected>-- Chọn lớp học phần --</option>
-                                </select>
-                            </div>
-                            <div class="col-12 text-end mt-3">
-                                <button type="submit" class="btn btn-success fw-bold px-4" id="btnRegister">
-                                    <i class="bi bi-send-check-fill me-1"></i> Gửi Yêu Cầu Đăng Ký (POST /registrations)
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                    <div id="actionAlert" class="mt-3" style="display: none;"></div>
-                </div>
-            </div>
-        </div>
 
-        <!-- Cột phải: Danh sách đơn đăng ký & Hủy -->
-        <div class="col-lg-6">
-            <div class="card mb-4">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-card-checklist text-primary me-2"></i>Danh Sách Đơn Đăng Ký (Từ RegistrationDb)</span>
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="form-check form-switch mb-0">
-                            <input class="form-check-input" type="checkbox" id="toggleShowCancelled" onchange="loadRegistrations()">
-                            <label class="form-check-label small fw-normal text-muted" for="toggleShowCancelled">Hiện đơn đã hủy</label>
-                        </div>
-                        <button class="btn btn-sm btn-outline-primary" onclick="loadRegistrations()">
-                            <i class="bi bi-arrow-repeat"></i> Làm mới
-                        </button>
-                    </div>
-                </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Sinh Viên</th>
-                                    <th>Môn Học</th>
-                                    <th class="text-center">Trạng Thái</th>
-                                    <th>Thời Gian</th>
-                                    <th class="text-end">Thao Tác</th>
-                                </tr>
-                            </thead>
-                            <tbody id="registrationsTableBody">
-                                <tr><td colspan="6" class="text-center py-4 text-muted">Chưa có lượt đăng ký nào.</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+                <div class="right-panel-note">
+                    Lưu ý: Màu vàng là trùng thời khóa biểu hoặc hết chỗ đăng ký - sẽ không đăng ký được
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Console Log & Sự Kiện RabbitMQ (Ẩn mặc định cho gọn giao diện) -->
-    <div class="card d-none" id="consoleLogCard">
-        <div class="card-header d-flex justify-content-between align-items-center bg-dark text-white">
-            <span><i class="bi bi-terminal-fill text-warning me-2"></i>Nhật Ký Gọi API & Sự Kiện RabbitMQ Thời Gian Thực</span>
-            <div>
-                <button class="btn btn-sm btn-outline-light py-0" onclick="clearLogs()">
-                    <i class="bi bi-trash"></i> Xóa log
-                </button>
-            </div>
-        </div>
-        <div class="card-body p-2 bg-dark">
-            <pre class="console-log mb-0" id="logOutput">// Hệ thống đã sẵn sàng. Hãy bấm các nút kiểm thử phía trên để quan sát phản hồi...</pre>
-        </div>
-    </div>
-</div>
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
 
 <script>
-let cachedCourses = [];
-let cachedStudents = [];
+    // ================= STATE =================
+    let cachedCourses = [];
+    let cachedStudents = [];
+    let cachedRegistrations = [];
+    let currentStudentId = null;
+    let selectedCourseId = null;
+    let showCancelled = false;
 
-// 1. Tải danh sách môn học
-async function loadCourses() {
-    try {
-        const res = await fetch('/courses');
-        cachedCourses = await res.json();
-        const tbody = document.getElementById('coursesTableBody');
-        const select = document.getElementById('selectCourse');
-        tbody.innerHTML = '';
-        select.innerHTML = '<option value="" disabled selected>-- Chọn lớp học phần --</option>';
+    // Metadata hiển thị theo chuẩn cổng tín chỉ ICTU (ánh xạ theo Course Id từ CapacityService)
+    const COURSE_META_PRESETS = [
+        {
+            credits: 3,
+            classCount: 8,
+            studyType: 'Học lần đầu',
+            classType: 'Học chính khoá',
+            group: 'CNTT K23M',
+            classSuffix: 'K23.K1.D2.2627.CNTT K23M',
+            scheduleStart: '16/11/2026',
+            scheduleEnd: '17/01/2027',
+            day: '4',
+            periods: '1 - 5',
+            room: 'C5.503',
+            lecturer: 'Phạm Thị Thương',
+            fee: '1.929.000',
+            discount: '1.350.300',
+            payable: '578.700'
+        },
+        {
+            credits: 3,
+            classCount: 6,
+            studyType: 'Học lần đầu',
+            classType: 'Học chính khoá',
+            group: 'CNTT K23M',
+            classSuffix: 'K23.K1.D2.2627.CNTT K23M',
+            scheduleStart: '16/11/2026',
+            scheduleEnd: '17/01/2027',
+            day: '2',
+            periods: '6 - 10',
+            room: 'C2.301',
+            lecturer: 'Nguyễn Minh Tuấn',
+            fee: '1.929.000',
+            discount: '1.350.300',
+            payable: '578.700'
+        },
+        {
+            credits: 3,
+            classCount: 5,
+            studyType: 'Học lần đầu',
+            classType: 'Học chính khoá',
+            group: 'CNTT K23N',
+            classSuffix: 'K23.K1.D2.2627.CNTT K23N',
+            scheduleStart: '16/11/2026',
+            scheduleEnd: '17/01/2027',
+            day: '6',
+            periods: '1 - 5',
+            room: 'C1.402',
+            lecturer: 'Trần Quốc Bảo',
+            fee: '1.929.000',
+            discount: '1.350.300',
+            payable: '578.700'
+        }
+    ];
 
-        cachedCourses.forEach(c => {
-            const isFull = c.remaining <= 0;
-            const badgeClass = isFull ? 'bg-danger' : (c.remaining === 1 ? 'bg-warning text-dark' : 'bg-success');
-            
-            // Render row
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td><strong>#${c.id}</strong></td>
-                <td><span class="badge bg-light text-dark border">${c.code}</span></td>
-                <td>${c.name}</td>
-                <td class="text-center font-monospace">${c.capacity}</td>
-                <td class="text-center font-monospace">${c.registered}</td>
-                <td class="text-center">
-                    <span class="badge ${badgeClass} badge-capacity">
-                        ${isFull ? 'HẾT CHỖ (0)' : `Còn ${c.remaining} chỗ`}
-                    </span>
-                </td>
-                <td class="text-end">
-                    <button class="btn btn-sm btn-outline-primary py-0" onclick="selectCourseForForm(${c.id})">
-                        Chọn
-                    </button>
-                </td>
-            `;
-            tbody.appendChild(tr);
-
-            // Add to dropdown
-            const opt = document.createElement('option');
-            opt.value = c.id;
-            opt.textContent = `Lớp ${c.id}: ${c.code} - ${c.name} (Còn ${c.remaining}/${c.capacity} chỗ)`;
-            select.appendChild(opt);
-        });
-    } catch (err) {
-        appendLog('ERROR', 'GET /courses', err.message);
+    function getCourseMeta(course, index = 0) {
+        const idx = ((course?.id ? course.id - 1 : index) % COURSE_META_PRESETS.length + COURSE_META_PRESETS.length) % COURSE_META_PRESETS.length;
+        return COURSE_META_PRESETS[idx];
     }
-}
 
-// 2. Tải danh sách sinh viên
-async function loadStudents() {
-    try {
-        const res = await fetch('/students');
-        cachedStudents = await res.json();
-        const select = document.getElementById('selectStudent');
-        select.innerHTML = '<option value="" disabled selected>-- Chọn sinh viên --</option>';
-        cachedStudents.forEach(s => {
-            const opt = document.createElement('option');
-            opt.value = s.id;
-            opt.textContent = `${s.id} - ${s.fullName}`;
-            select.appendChild(opt);
-        });
-    } catch (err) {
-        appendLog('ERROR', 'GET /students', err.message);
+    // ================= DROPDOWN & TIMER =================
+    function toggleDropdown(id) {
+        const target = document.getElementById(id);
+        const isOpen = target.classList.contains('open');
+        closeAllDropdowns();
+        if (!isOpen) target.classList.add('open');
     }
-}
 
-// 3. Tải danh sách đơn đăng ký
-async function loadRegistrations() {
-    try {
-        const res = await fetch('/registrations');
-        const allRegs = await res.json();
-        const showCancelled = document.getElementById('toggleShowCancelled')?.checked;
-        const regs = showCancelled ? allRegs : allRegs.filter(r => r.status === 'Active');
-        const tbody = document.getElementById('registrationsTableBody');
-        tbody.innerHTML = '';
+    function closeAllDropdowns() {
+        document.querySelectorAll('.dropdown-panel').forEach(el => el.classList.remove('open'));
+    }
 
-        if (!regs || regs.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Chưa có lượt đăng ký nào đang hoạt động.</td></tr>';
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.header-bottom-row')) {
+            closeAllDropdowns();
+        }
+    });
+
+    // Cập nhật ngày/tháng/năm và giờ:phút:giây theo thời gian thực của hệ thống
+    function updateRealtimeClock() {
+        const now = new Date();
+        const day = String(now.getDate()).padStart(2, '0');
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const year = now.getFullYear();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const mins = String(now.getMinutes()).padStart(2, '0');
+        const secs = String(now.getSeconds()).padStart(2, '0');
+
+        const dateEl = document.getElementById('realtimeDate');
+        if (dateEl) dateEl.textContent = `${day}/${month}/${year}`;
+
+        const timeEl = document.getElementById('sessionTimer');
+        if (timeEl) timeEl.textContent = `${hours}:${mins}:${secs}`;
+    }
+    updateRealtimeClock();
+    setInterval(updateRealtimeClock, 1000);
+
+    // ================= TOAST =================
+    function showToast(type, message) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast-msg toast-${type}`;
+        toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.25s';
+            setTimeout(() => toast.remove(), 250);
+        }, 3800);
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    // ================= API LOADERS =================
+    async function loadStudents() {
+        try {
+            const res = await fetch('/students');
+            if (!res.ok) throw new Error('Không thể tải danh sách sinh viên');
+            cachedStudents = await res.json();
+
+            if (!currentStudentId && cachedStudents.length > 0) {
+                currentStudentId = cachedStudents[0].id;
+            }
+
+            renderStudentProfile();
+        } catch (err) {
+            showToast('error', err.message);
+        }
+    }
+
+    async function loadCourses() {
+        try {
+            const res = await fetch('/courses');
+            if (!res.ok) throw new Error('Không thể tải danh sách học phần');
+            cachedCourses = await res.json();
+
+            // Tự động chọn học phần đầu tiên nếu chưa chọn để bảng phải hiển thị ngay
+            if (selectedCourseId === null && cachedCourses.length > 0) {
+                selectedCourseId = cachedCourses[0].id;
+            }
+
+            renderCourseCatalog();
+            renderCreditClasses();
+        } catch (err) {
+            showToast('error', err.message);
+        }
+    }
+
+    async function loadRegistrations() {
+        try {
+            const res = await fetch('/registrations');
+            if (!res.ok) throw new Error('Không thể tải danh sách đơn đăng ký');
+            cachedRegistrations = await res.json();
+
+            renderRegisteredTable();
+            renderCreditClasses();
+        } catch (err) {
+            showToast('error', err.message);
+        }
+    }
+
+    async function refreshAll() {
+        await Promise.all([loadCourses(), loadRegistrations()]);
+    }
+
+    // ================= RENDERERS =================
+    function renderStudentProfile() {
+        const student = cachedStudents.find(s => s.id === currentStudentId);
+        const nameEl = document.getElementById('currentStudentName');
+        nameEl.textContent = student ? `${student.id} - ${student.fullName}` : 'Chưa chọn sinh viên';
+
+        const listEl = document.getElementById('studentDropdownList');
+        listEl.innerHTML = cachedStudents.map(s => `
+            <button class="dropdown-item ${s.id === currentStudentId ? 'active-student' : ''}"
+                    onclick="switchStudent('${escapeHtml(s.id)}')">
+                <span>${escapeHtml(s.id)} - ${escapeHtml(s.fullName)}</span>
+                ${s.id === currentStudentId ? '<span>✓</span>' : ''}
+            </button>
+        `).join('');
+    }
+
+    function switchStudent(studentId) {
+        currentStudentId = studentId;
+        closeAllDropdowns();
+        renderStudentProfile();
+        renderRegisteredTable();
+        renderCreditClasses();
+    }
+
+    function renderRegisteredTable() {
+        const tbody = document.getElementById('registeredTableBody');
+        const typeFilter = document.getElementById('filterRegisteredType').value;
+
+        const studentRegs = cachedRegistrations.filter(r => {
+            if (currentStudentId && r.studentId !== currentStudentId) return false;
+            if (!showCancelled && r.status !== 'Active') return false;
+            const course = cachedCourses.find(c => c.id === r.courseId);
+            const meta = getCourseMeta(course || { id: r.courseId });
+            if (typeFilter !== 'all' && meta.classType !== typeFilter) return false;
+            return true;
+        });
+
+        const activeRegs = cachedRegistrations.filter(r =>
+            (!currentStudentId || r.studentId === currentStudentId) && r.status === 'Active'
+        );
+
+        const totalCredits = activeRegs.reduce((sum, r) => {
+            const course = cachedCourses.find(c => c.id === r.courseId);
+            return sum + getCourseMeta(course || { id: r.courseId }).credits;
+        }, 0);
+
+        document.getElementById('creditSummaryText').textContent =
+            `Số tín chỉ được đăng ký: tối thiểu: 0, tối đa: 25, đã đăng ký: ${totalCredits}`;
+        document.getElementById('registeredCountBadge').textContent = activeRegs.length;
+
+        if (studentRegs.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="15" class="empty-state-cell">Bạn chưa đăng ký lớp nào trong đợt này.</td></tr>`;
             return;
         }
 
-        regs.forEach(r => {
+        tbody.innerHTML = studentRegs.map((r, idx) => {
+            const course = cachedCourses.find(c => c.id === r.courseId);
+            const meta = getCourseMeta(course || { id: r.courseId }, idx);
+            const code = r.courseCode || course?.code || `HP${r.courseId}`;
+            const name = r.courseName || course?.name || `Lớp #${r.courseId}`;
             const isActive = r.status === 'Active';
-            const tr = document.createElement('tr');
-            const student = cachedStudents.find(s => s.id === r.studentId);
-            const studentLabel = student ? `${student.fullName} (${r.studentId})` : r.studentId;
-            const courseLabel = r.courseName ? `${r.courseCode} - ${r.courseName}` : `Lớp #${r.courseId}`;
-            const timeStr = new Date(r.createdAt).toLocaleTimeString();
 
-            tr.innerHTML = `
-                <td><strong>#${r.id}</strong></td>
-                <td><i class="bi bi-person-fill text-muted me-1"></i>${studentLabel}</td>
-                <td>${courseLabel}</td>
-                <td class="text-center">
-                    <span class="badge ${isActive ? 'bg-success' : 'bg-secondary'}">
-                        ${r.status}
-                    </span>
-                </td>
-                <td class="font-monospace small text-muted">${timeStr}</td>
-                <td class="text-end">
-                    ${isActive 
-                        ? `<button class="btn btn-sm btn-outline-danger py-0" onclick="cancelRegistration(${r.id})">
-                               <i class="bi bi-x-circle me-1"></i>Hủy
-                           </button>` 
-                        : `<span class="badge bg-light text-muted border">Đã hủy</span>`}
-                </td>
+            return `
+                <tr style="${isActive ? '' : 'opacity:0.6; background:#fafafa;'}">
+                    <td class="num-cell">${idx + 1}</td>
+                    <td class="num-cell" style="font-weight:600;">${escapeHtml(code)}</td>
+                    <td>${escapeHtml(name)}</td>
+                    <td class="num-cell">${meta.credits}</td>
+                    <td>${escapeHtml(name)} (${meta.classSuffix})</td>
+                    <td class="num-cell"><span class="course-badge" style="margin-top:0;">${meta.classType}</span></td>
+                    <td class="num-cell">${meta.scheduleStart}<br>-<br>${meta.scheduleEnd}</td>
+                    <td class="num-cell">${meta.day}</td>
+                    <td class="num-cell">${meta.periods}</td>
+                    <td class="num-cell">${meta.room}</td>
+                    <td class="num-cell">${meta.lecturer}</td>
+                    <td class="money-cell">${meta.fee}</td>
+                    <td class="money-cell">${meta.discount}</td>
+                    <td class="money-cell">${meta.payable}</td>
+                    <td class="num-cell">
+                        ${isActive
+                            ? `<button class="btn-huy" onclick="cancelRegistration(${r.id})">Hủy</button>`
+                            : `<span style="color:#94a3b8; font-size:11.5px;">Đã hủy</span>`}
+                    </td>
+                </tr>
             `;
-            tbody.appendChild(tr);
+        }).join('');
+    }
+
+    function renderCourseCatalog() {
+        const tbody = document.getElementById('courseCatalogBody');
+        const typeFilter = document.getElementById('filterCourseType').value;
+        const groupFilter = document.getElementById('filterClassGroup').value;
+
+        const filtered = cachedCourses.filter((c, idx) => {
+            const meta = getCourseMeta(c, idx);
+            if (typeFilter !== 'all' && meta.studyType !== typeFilter) return false;
+            if (groupFilter !== 'all' && meta.group !== groupFilter) return false;
+            return true;
         });
-    } catch (err) {
-        appendLog('ERROR', 'GET /registrations', err.message);
-    }
-}
 
-function selectCourseForForm(courseId) {
-    document.getElementById('selectCourse').value = courseId;
-}
-
-// 4. Xử lý Đăng Ký
-async function registerStudent(studentId, courseId) {
-    appendLog('REQ', `POST /registrations`, { studentId, courseId });
-    try {
-        const res = await fetch('/registrations', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ studentId, courseId: Number(courseId) })
-        });
-        const data = await res.json();
-        if (res.status === 201) {
-            showActionAlert('success', `Đăng ký thành công cho sinh viên ${data.studentId} (Mã đơn #${data.id}).`);
-            appendLog('SUCCESS', `201 Created (Đăng ký thành công)`, data);
-            appendLog('RABBITMQ', `Phát sự kiện RegistrationCreated lên sàn registration.events:`, {
-                eventType: 'RegistrationCreated',
-                studentId: data.studentId,
-                courseId: data.courseId,
-                status: data.status
-            });
-        } else {
-            showActionAlert('danger', data?.title || `Không thể đăng ký (Mã lỗi ${res.status}).`);
-            appendLog('WARN', `${res.status} ${res.statusText}`, data);
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" class="empty-state-cell">Không tìm thấy học phần phù hợp.</td></tr>`;
+            return;
         }
-        await loadCourses();
-        await loadRegistrations();
-        return res.status;
-    } catch (err) {
-        appendLog('ERROR', `Lỗi mạng khi gọi POST /registrations`, err.message);
-    }
-}
 
-// 5. Xử lý Hủy Đăng Ký
-async function cancelRegistration(id) {
-    if (!confirm(`Bạn có chắc chắn muốn hủy đơn đăng ký #${id} không?`)) return;
-    appendLog('REQ', `DELETE /registrations/${id}`, null);
-    try {
-        const res = await fetch(`/registrations/${id}`, { method: 'DELETE' });
-        const data = await res.json();
-        if (res.status === 200) {
-            showActionAlert('success', `Đã hủy đơn đăng ký #${data.id} và trả lại 1 chỗ trống.`);
-            appendLog('SUCCESS', `200 OK (Hủy thành công, đã hoàn trả lại 1 chỗ)`, data);
-            appendLog('RABBITMQ', `Phát sự kiện RegistrationCancelled lên sàn registration.events:`, {
-                eventType: 'RegistrationCancelled',
-                registrationId: data.id,
-                courseId: data.courseId
-            });
-        } else {
-            showActionAlert('danger', data?.title || `Không thể hủy đơn (Mã lỗi ${res.status}).`);
-            appendLog('WARN', `${res.status} ${res.statusText}`, data);
+        tbody.innerHTML = filtered.map((c, idx) => {
+            const meta = getCourseMeta(c, idx);
+            const isSelected = c.id === selectedCourseId;
+
+            return `
+                <tr class="${isSelected ? 'selected-row' : ''}" onclick="toggleSelectCourse(${c.id})">
+                    <td class="num-cell" style="width:36px;">${idx + 1}</td>
+                    <td class="num-cell" style="width:36px;" title="Số chỗ còn trống">${c.remaining}</td>
+                    <td class="course-title-cell">
+                        <div>${escapeHtml(c.code)} -<br>${escapeHtml(c.name)}</div>
+                        <span class="course-badge">${meta.studyType}</span>
+                    </td>
+                    <td class="num-cell" style="width:36px;">${meta.credits}</td>
+                    <td class="money-cell">${meta.fee}</td>
+                    <td class="money-cell">${meta.discount}</td>
+                    <td class="money-cell">${meta.payable}</td>
+                    <td class="num-cell" style="width:68px;" onclick="event.stopPropagation()">
+                        ${isSelected
+                            ? `<button class="btn-bo-chon" onclick="toggleSelectCourse(${c.id})">Bỏ<br>chọn</button>`
+                            : `<button class="btn-chon" onclick="toggleSelectCourse(${c.id})">Chọn</button>`}
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function renderCreditClasses() {
+        const tbody = document.getElementById('creditClassesBody');
+
+        if (selectedCourseId === null) {
+            tbody.innerHTML = `<tr><td colspan="12" class="empty-state-cell">Vui lòng chọn một học phần ở danh sách bên trái để xem lớp tín chỉ.</td></tr>`;
+            return;
         }
+
+        const course = cachedCourses.find(c => c.id === selectedCourseId);
+        if (!course) {
+            tbody.innerHTML = `<tr><td colspan="12" class="empty-state-cell">Không tìm thấy thông tin lớp tín chỉ.</td></tr>`;
+            return;
+        }
+
+        const meta = getCourseMeta(course);
+        const isFull = course.remaining <= 0;
+        const alreadyRegistered = cachedRegistrations.some(
+            r => r.studentId === currentStudentId && r.courseId === course.id && r.status === 'Active'
+        );
+
+        let actionHtml = '';
+        if (alreadyRegistered) {
+            actionHtml = `<span style="color:#1e874b; font-weight:700; font-size:12px;">Đã ĐK</span>`;
+        } else if (isFull) {
+            actionHtml = `<button class="btn-dangky" disabled>Hết chỗ</button>`;
+        } else {
+            actionHtml = `<button class="btn-dangky" onclick="registerCourse(${course.id})">Đăng ký</button>`;
+        }
+
+        tbody.innerHTML = `
+            <tr class="${isFull ? 'row-unavailable' : ''}">
+                <td class="num-cell">1</td>
+                <td style="text-align:center;">
+                    <div style="font-weight:600; color:#22303c;">
+                        ${escapeHtml(course.name)}(${meta.classSuffix})
+                    </div>
+                    <span class="course-badge">${meta.classType}</span>
+                </td>
+                <td class="num-cell">${meta.scheduleStart}<br>-<br>${meta.scheduleEnd}</td>
+                <td class="num-cell">${meta.day}</td>
+                <td class="num-cell">${meta.periods}</td>
+                <td class="num-cell">${meta.room}</td>
+                <td class="num-cell">${meta.lecturer}</td>
+                <td class="num-cell ${isFull ? 'seats-full' : 'seats-remaining'}">${course.remaining}</td>
+                <td class="money-cell">${meta.fee}</td>
+                <td class="money-cell">${meta.discount}</td>
+                <td class="money-cell">${meta.payable}</td>
+                <td class="num-cell">${actionHtml}</td>
+            </tr>
+        `;
+    }
+
+    // ================= USER ACTIONS =================
+    function toggleSelectCourse(courseId) {
+        selectedCourseId = (selectedCourseId === courseId) ? null : courseId;
+        renderCourseCatalog();
+        renderCreditClasses();
+    }
+
+    async function registerCourse(courseId) {
+        if (!currentStudentId) {
+            showToast('error', 'Vui lòng chọn sinh viên trước khi đăng ký.');
+            return;
+        }
+        try {
+            const res = await fetch('/registrations', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ studentId: currentStudentId, courseId: Number(courseId) })
+            });
+            const data = await res.json();
+            if (res.status === 201) {
+                showToast('success', `Đăng ký thành công học phần cho sinh viên ${data.studentId}!`);
+            } else {
+                showToast('error', data?.title || `Không thể đăng ký (Mã lỗi ${res.status}).`);
+            }
+            await refreshAll();
+        } catch (err) {
+            showToast('error', 'Lỗi kết nối khi gửi yêu cầu đăng ký: ' + err.message);
+        }
+    }
+
+    async function cancelRegistration(regId) {
+        if (!confirm('Bạn có chắc chắn muốn hủy đăng ký lớp tín chỉ này không?')) return;
+        try {
+            const res = await fetch(`/registrations/${regId}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (res.ok) {
+                showToast('success', `Đã hủy đăng ký thành công và trả lại 1 chỗ trống.`);
+            } else {
+                showToast('error', data?.title || `Không thể hủy đăng ký (Mã lỗi ${res.status}).`);
+            }
+            await refreshAll();
+        } catch (err) {
+            showToast('error', 'Lỗi kết nối khi hủy đăng ký: ' + err.message);
+        }
+    }
+
+    function toggleShowCancelled() {
+        showCancelled = !showCancelled;
+        document.getElementById('chkShowCancelled').checked = showCancelled;
+        renderRegisteredTable();
+    }
+
+    async function resetAllData() {
+        closeAllDropdowns();
+        if (!confirm('Hệ thống sẽ hủy toàn bộ đăng ký và trả lại số chỗ ban đầu. Tiếp tục?')) return;
+        try {
+            const res = await fetch('/registrations/reset-test-data', { method: 'POST' });
+            const data = await res.json();
+            showToast('info', data.message || 'Đã reset dữ liệu về trạng thái ban đầu.');
+            await refreshAll();
+        } catch (err) {
+            showToast('error', 'Reset thất bại: ' + err.message);
+        }
+    }
+
+    // ================= INIT =================
+    (async () => {
+        await loadStudents();
         await loadCourses();
         await loadRegistrations();
-        return res.status;
-    } catch (err) {
-        appendLog('ERROR', `Lỗi khi gọi DELETE /registrations/${id}`, err.message);
-    }
-}
-
-async function handleManualRegister(e) {
-    e.preventDefault();
-    const studentId = document.getElementById('selectStudent').value;
-    const courseId = document.getElementById('selectCourse').value;
-    if (!studentId || !courseId) return;
-    await registerStudent(studentId, courseId);
-}
-
-// 6. Reset Dữ Liệu
-async function resetAllData() {
-    if (!confirm("Hệ thống sẽ hủy toàn bộ đăng ký và trả lại số chỗ ban đầu. Tiếp tục?")) return;
-    appendLog('REQ', `POST /registrations/reset-test-data`, null);
-    try {
-        const res = await fetch('/registrations/reset-test-data', { method: 'POST' });
-        const data = await res.json();
-        showActionAlert('success', data.message || 'Đã reset dữ liệu về ban đầu.');
-        appendLog('SUCCESS', `Reset thành công`, data);
-        await loadCourses();
-        await loadRegistrations();
-    } catch (err) {
-        appendLog('ERROR', 'Reset thất bại', err.message);
-    }
-}
-
-// 7. Các Ca Test Nhanh
-async function testCase1() {
-    appendLog('INFO', '=== CA TEST 1: SV001 đăng ký vào Lớp 1 (Mong đợi: 201 Created) ===');
-    await registerStudent('SV001', 1);
-}
-
-async function testCase2() {
-    appendLog('INFO', '=== CA TEST 2: SV001 đăng ký lại Lớp 1 (Mong đợi: 409 Sinh viên đã đăng ký lớp này) ===');
-    await registerStudent('SV001', 1);
-}
-
-async function testCase3() {
-    appendLog('INFO', '=== CA TEST 3: SV002 và SV003 đăng ký lấp đầy Lớp 1 (Mong đợi: 201 Created, Chỗ về 0) ===');
-    await registerStudent('SV002', 1);
-    await registerStudent('SV003', 1);
-}
-
-async function testCase4() {
-    appendLog('INFO', '=== CA TEST 4: SV004 đăng ký Lớp 1 khi đã hết chỗ (Mong đợi: 409 Lớp đã đủ chỗ) ===');
-    await registerStudent('SV004', 1);
-}
-
-async function testCase5() {
-    appendLog('INFO', '=== CA TEST 5: Hủy đăng ký của SV001 để trả lại 1 chỗ trống (Mong đợi: 200 OK) ===');
-    const res = await fetch('/registrations');
-    const regs = await res.json();
-    const sv001Reg = regs.find(r => r.studentId === 'SV001' && r.status === 'Active');
-    if (sv001Reg) {
-        await cancelRegistration(sv001Reg.id);
-    } else {
-        appendLog('WARN', 'Không tìm thấy đăng ký Active của SV001 để hủy');
-    }
-}
-
-async function testCase6() {
-    appendLog('INFO', '=== CA TEST 6: SV004 đăng ký lại vào chỗ vừa trống (Mong đợi: 201 Created) ===');
-    await registerStudent('SV004', 1);
-}
-
-async function runAllAutoTests() {
-    const progressDiv = document.getElementById('testProgress');
-    progressDiv.style.display = 'block';
-    progressDiv.innerHTML = '<div class="alert alert-info py-2 mb-0"><i class="bi bi-hourglass-split me-1"></i>Đang tự động thực hiện chuỗi 6 ca kiểm thử liên tiếp...</div>';
-
-    clearLogs();
-    appendLog('INFO', '🚀 BẮT ĐẦU CHẠY TỰ ĐỘNG TOÀN BỘ 6 CA TEST...');
-
-    // Bước 0: Reset trước khi chạy
-    await fetch('/registrations/reset-test-data', { method: 'POST' });
-    await loadCourses();
-    await loadRegistrations();
-
-    await new Promise(r => setTimeout(r, 600));
-    await testCase1();
-
-    await new Promise(r => setTimeout(r, 600));
-    await testCase2();
-
-    await new Promise(r => setTimeout(r, 600));
-    await testCase3();
-
-    await new Promise(r => setTimeout(r, 600));
-    await testCase4();
-
-    await new Promise(r => setTimeout(r, 600));
-    await testCase5();
-
-    await new Promise(r => setTimeout(r, 600));
-    await testCase6();
-
-    progressDiv.innerHTML = '<div class="alert alert-success py-2 mb-0"><i class="bi bi-check-circle-fill me-1"></i>Hoàn thành 6 ca test tự động!</div>';
-}
-
-function showActionAlert(type, message) {
-    const alertDiv = document.getElementById('actionAlert');
-    if (!alertDiv) return;
-    const icon = type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill';
-    alertDiv.style.display = 'block';
-    alertDiv.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show py-2 mb-0" role="alert">
-        <i class="bi ${icon} me-2"></i>${message}
-        <button type="button" class="btn-close py-2" onclick="document.getElementById('actionAlert').style.display='none'"></button>
-    </div>`;
-}
-
-function appendLog(type, title, data) {
-    const output = document.getElementById('logOutput');
-    const time = new Date().toLocaleTimeString();
-    let typeClass = 'log-req';
-    if (type === 'SUCCESS') typeClass = 'log-success';
-    if (type === 'WARN') typeClass = 'log-warn';
-    if (type === 'ERROR') typeClass = 'log-err';
-    if (type === 'RABBITMQ') typeClass = 'log-event';
-    if (type === 'INFO') typeClass = 'text-info fw-bold';
-
-    let dataStr = '';
-    if (data !== undefined && data !== null) {
-        dataStr = '\n' + JSON.stringify(data, null, 2);
-    }
-
-    const logEntry = `[${time}] [${type}] ${title}${dataStr}\n------------------------------------------------------------\n`;
-    output.textContent = logEntry + output.textContent;
-}
-
-function clearLogs() {
-    document.getElementById('logOutput').textContent = '// Đã làm sạch nhật ký.\n';
-}
-
-// Khởi chạy khi load trang
-(async () => {
-    await loadStudents();
-    await loadCourses();
-    await loadRegistrations();
-})();
+    })();
 </script>
 </body>
 </html>
