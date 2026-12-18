@@ -68,8 +68,10 @@
         }
 
         .ictu-logo {
-            width: 46px;
-            height: 46px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
             flex-shrink: 0;
         }
 
@@ -710,19 +712,8 @@
     <!-- ================= TOP HEADER ================= -->
     <header class="portal-header">
         <div class="header-left">
-            <!-- ICTU Circular Logo SVG -->
-            <svg class="ictu-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="ICTU Logo">
-                <circle cx="50" cy="50" r="47" fill="#ffffff" stroke="#1565c0" stroke-width="3.5"/>
-                <circle cx="50" cy="50" r="41" fill="none" stroke="#1e88e5" stroke-width="1.5" stroke-dasharray="3 2"/>
-                <circle cx="50" cy="50" r="31" fill="#0d47a1"/>
-                <!-- Open Book & Globe emblem -->
-                <path d="M27 56 Q50 48 73 56 L73 66 Q50 58 27 66 Z" fill="#ffffff"/>
-                <path d="M50 52 L50 63" stroke="#0d47a1" stroke-width="1.8"/>
-                <circle cx="50" cy="39" r="10" fill="none" stroke="#90caf9" stroke-width="2"/>
-                <ellipse cx="50" cy="39" rx="5" ry="10" fill="none" stroke="#90caf9" stroke-width="1.5"/>
-                <line x1="40" y1="39" x2="60" y2="39" stroke="#90caf9" stroke-width="1.5"/>
-                <text x="50" y="88" text-anchor="middle" font-size="9" font-weight="700" fill="#0d47a1" font-family="Arial, sans-serif">ICTU</text>
-            </svg>
+            <!-- ICTU Official Logo -->
+            <img class="ictu-logo" src="/ictu-logo.png?v=2" alt="Logo Trường Đại học Công nghệ Thông tin và Truyền thông Thái Nguyên" />
             <div class="brand-titles">
                 <div class="brand-uni">ĐẠI HỌC CÔNG NGHỆ THÔNG TIN &amp; TRUYỀN THÔNG THÁI NGUYÊN</div>
                 <div class="brand-portal">CỔNG THÔNG TIN ĐĂNG KÝ TÍN CHỈ</div>
@@ -942,63 +933,64 @@
     let currentStudentId = null;
     let selectedCourseId = null;
     let showCancelled = false;
+    let isOfflineFallback = false;
+    let nextLocalRegId = 1;
 
-    // Metadata hiển thị theo chuẩn cổng tín chỉ ICTU (ánh xạ theo Course Id từ CapacityService)
-    const COURSE_META_PRESETS = [
-        {
-            credits: 3,
-            classCount: 8,
-            studyType: 'Học lần đầu',
-            classType: 'Học chính khoá',
-            group: 'CNTT K23M',
-            classSuffix: 'K23.K1.D2.2627.CNTT K23M',
-            scheduleStart: '16/11/2026',
-            scheduleEnd: '17/01/2027',
-            day: '4',
-            periods: '1 - 5',
-            room: 'C5.503',
-            lecturer: 'Phạm Thị Thương',
-            fee: '1.929.000',
-            discount: '1.350.300',
-            payable: '578.700'
-        },
-        {
-            credits: 3,
-            classCount: 6,
-            studyType: 'Học lần đầu',
-            classType: 'Học chính khoá',
-            group: 'CNTT K23M',
-            classSuffix: 'K23.K1.D2.2627.CNTT K23M',
-            scheduleStart: '16/11/2026',
-            scheduleEnd: '17/01/2027',
-            day: '2',
-            periods: '6 - 10',
-            room: 'C2.301',
-            lecturer: 'Nguyễn Minh Tuấn',
-            fee: '1.929.000',
-            discount: '1.350.300',
-            payable: '578.700'
-        },
-        {
-            credits: 3,
-            classCount: 5,
-            studyType: 'Học lần đầu',
-            classType: 'Học chính khoá',
-            group: 'CNTT K23N',
-            classSuffix: 'K23.K1.D2.2627.CNTT K23N',
-            scheduleStart: '16/11/2026',
-            scheduleEnd: '17/01/2027',
-            day: '6',
-            periods: '1 - 5',
-            room: 'C1.402',
-            lecturer: 'Trần Quốc Bảo',
-            fee: '1.929.000',
-            discount: '1.350.300',
-            payable: '578.700'
-        }
+    // Dữ liệu mẫu đúng y hệt giao diện ICTU khi PostgreSQL/Docker chưa bật
+    const FALLBACK_STUDENTS = [
+        { id: 'DTC245200687', fullName: 'Nông Việt Anh' },
+        { id: 'SV001', fullName: 'Nguyễn Văn An' },
+        { id: 'SV002', fullName: 'Trần Thị Bình' },
+        { id: 'SV003', fullName: 'Lê Văn Cường' },
+        { id: 'SV004', fullName: 'Phạm Thị Dung' }
     ];
 
+    const FALLBACK_COURSES = [
+        { id: 1, code: 'INT3306', name: 'Phát triển ứng dụng Web', capacity: 60, registered: 12, remaining: 48 },
+        { id: 2, code: 'CNM232', name: 'Công nghệ mạng LAN', capacity: 60, registered: 15, remaining: 45 },
+        { id: 3, code: 'DAD232', name: 'Phát triển ứng dụng phân tán', capacity: 50, registered: 50, remaining: 0 },
+        { id: 4, code: 'AMS331', name: 'Phân tích và quản lý yêu cầu', capacity: 60, registered: 5, remaining: 55 }
+    ];
+
+    // Metadata hiển thị theo chuẩn cổng tín chỉ ICTU
+    const COURSE_META_BY_CODE = {
+        'INT3306': {
+            credits: 3, classCount: 6, studyType: 'Học lần đầu', classType: 'Học chính khoá',
+            group: 'CNTT K23M', classSuffix: 'K23.K1.D2.2627.CNTT K23M',
+            scheduleStart: '16/11/2026', scheduleEnd: '17/01/2027',
+            day: '2', periods: '1 - 5', room: 'C2.301', lecturer: 'Nguyễn Minh Tuấn',
+            fee: '1.929.000', discount: '1.350.300', payable: '578.700'
+        },
+        'CNM232': {
+            credits: 3, classCount: 8, studyType: 'Học lần đầu', classType: 'Học chính khoá',
+            group: 'CNTT K23M', classSuffix: 'K23.K1.D2.2627.CNTT K23M',
+            scheduleStart: '16/11/2026', scheduleEnd: '17/01/2027',
+            day: '3', periods: '6 - 10', room: 'C3.204', lecturer: 'Trần Quốc Bảo',
+            fee: '1.929.000', discount: '1.350.300', payable: '578.700'
+        },
+        'DAD232': {
+            credits: 3, classCount: 0, studyType: 'Học lần đầu', classType: 'Học chính khoá',
+            group: 'CNTT K23M', classSuffix: 'K23.K1.D2.2627.CNTT K23M',
+            scheduleStart: '16/11/2026', scheduleEnd: '17/01/2027',
+            day: '5', periods: '1 - 5', room: 'C4.102', lecturer: 'Lê Hoàng Nam',
+            fee: '1.929.000', discount: '1.350.300', payable: '578.700'
+        },
+        'AMS331': {
+            credits: 3, classCount: 8, studyType: 'Học lần đầu', classType: 'Học chính khoá',
+            group: 'CNTT K23M', classSuffix: 'K23.K1.D2.2627.CNTT K23M',
+            scheduleStart: '16/11/2026', scheduleEnd: '17/01/2027',
+            day: '4', periods: '1 - 5', room: 'C5.503', lecturer: 'Phạm Thị Thương',
+            fee: '1.929.000', discount: '1.350.300', payable: '578.700'
+        }
+    };
+
+    const COURSE_META_PRESETS = Object.values(COURSE_META_BY_CODE);
+
     function getCourseMeta(course, index = 0) {
+        if (course?.code) {
+            const baseCode = course.code.split('-')[0].trim().toUpperCase();
+            if (COURSE_META_BY_CODE[baseCode]) return COURSE_META_BY_CODE[baseCode];
+        }
         const idx = ((course?.id ? course.id - 1 : index) % COURSE_META_PRESETS.length + COURSE_META_PRESETS.length) % COURSE_META_PRESETS.length;
         return COURSE_META_PRESETS[idx];
     }
@@ -1063,50 +1055,80 @@
     }
 
     // ================= API LOADERS =================
+    async function fetchWithTimeout(url, timeoutMs = 1500) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            return await fetch(url, { signal: controller.signal });
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    function initFallbackImmediately() {
+        isOfflineFallback = true;
+        cachedStudents = FALLBACK_STUDENTS.map(s => ({ ...s }));
+        cachedCourses = FALLBACK_COURSES.map(c => ({ ...c }));
+        currentStudentId = cachedStudents[0].id;
+        const ams = cachedCourses.find(c => c.code && c.code.startsWith('AMS331'));
+        selectedCourseId = ams ? ams.id : cachedCourses[0].id;
+        renderStudentProfile();
+        renderCourseCatalog();
+        renderRegisteredTable();
+        renderCreditClasses();
+    }
+
     async function loadStudents() {
         try {
-            const res = await fetch('/students');
-            if (!res.ok) throw new Error('Không thể tải danh sách sinh viên');
-            cachedStudents = await res.json();
-
-            if (!currentStudentId && cachedStudents.length > 0) {
-                currentStudentId = cachedStudents[0].id;
+            const res = await fetchWithTimeout('/students', 1500);
+            if (!res.ok) throw new Error('API /students không khả dụng');
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) {
+                cachedStudents = data;
+                isOfflineFallback = false;
+                if (!cachedStudents.some(s => s.id === currentStudentId)) {
+                    currentStudentId = cachedStudents[0].id;
+                }
+                renderStudentProfile();
             }
-
-            renderStudentProfile();
         } catch (err) {
-            showToast('error', err.message);
+            isOfflineFallback = true;
         }
     }
 
     async function loadCourses() {
         try {
-            const res = await fetch('/courses');
-            if (!res.ok) throw new Error('Không thể tải danh sách học phần');
-            cachedCourses = await res.json();
-
-            // Tự động chọn học phần đầu tiên nếu chưa chọn để bảng phải hiển thị ngay
-            if (selectedCourseId === null && cachedCourses.length > 0) {
-                selectedCourseId = cachedCourses[0].id;
+            const res = await fetchWithTimeout('/courses', 1500);
+            if (!res.ok) throw new Error('API /courses không khả dụng');
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) {
+                cachedCourses = data;
+                isOfflineFallback = false;
+                if (!cachedCourses.some(c => c.id === selectedCourseId)) {
+                    const ams = cachedCourses.find(c => c.code && c.code.startsWith('AMS331'));
+                    selectedCourseId = ams ? ams.id : cachedCourses[0].id;
+                }
+                renderCourseCatalog();
+                renderCreditClasses();
             }
-
-            renderCourseCatalog();
-            renderCreditClasses();
         } catch (err) {
-            showToast('error', err.message);
+            isOfflineFallback = true;
         }
     }
 
     async function loadRegistrations() {
         try {
-            const res = await fetch('/registrations');
-            if (!res.ok) throw new Error('Không thể tải danh sách đơn đăng ký');
-            cachedRegistrations = await res.json();
-
-            renderRegisteredTable();
-            renderCreditClasses();
+            const res = await fetchWithTimeout('/registrations', 1500);
+            if (!res.ok) throw new Error('API /registrations không khả dụng');
+            const data = await res.json();
+            if (Array.isArray(data)) {
+                cachedRegistrations = data;
+                isOfflineFallback = false;
+                renderRegisteredTable();
+                renderCreditClasses();
+            }
         } catch (err) {
-            showToast('error', err.message);
+            isOfflineFallback = true;
         }
     }
 
@@ -1226,7 +1248,7 @@
             return `
                 <tr class="${isSelected ? 'selected-row' : ''}" onclick="toggleSelectCourse(${c.id})">
                     <td class="num-cell" style="width:36px;">${idx + 1}</td>
-                    <td class="num-cell" style="width:36px;" title="Số chỗ còn trống">${c.remaining}</td>
+                    <td class="num-cell" style="width:36px;" title="Số lớp mở">${meta.classCount}</td>
                     <td class="course-title-cell">
                         <div>${escapeHtml(c.code)} -<br>${escapeHtml(c.name)}</div>
                         <span class="course-badge">${meta.studyType}</span>
@@ -1309,6 +1331,34 @@
             showToast('error', 'Vui lòng chọn sinh viên trước khi đăng ký.');
             return;
         }
+        if (isOfflineFallback) {
+            const course = cachedCourses.find(c => c.id === Number(courseId));
+            if (!course || course.remaining <= 0) {
+                showToast('error', 'Lớp đã hết chỗ đăng ký.');
+                return;
+            }
+            const dup = cachedRegistrations.some(r => r.studentId === currentStudentId && r.courseId === course.id && r.status === 'Active');
+            if (dup) {
+                showToast('error', 'Sinh viên đã đăng ký lớp này.');
+                return;
+            }
+            course.registered += 1;
+            course.remaining -= 1;
+            cachedRegistrations.unshift({
+                id: nextLocalRegId++,
+                studentId: currentStudentId,
+                courseId: course.id,
+                courseCode: course.code,
+                courseName: course.name,
+                status: 'Active',
+                createdAt: new Date().toISOString()
+            });
+            showToast('success', `Đăng ký thành công học phần ${course.code} - ${course.name}!`);
+            renderCourseCatalog();
+            renderRegisteredTable();
+            renderCreditClasses();
+            return;
+        }
         try {
             const res = await fetch('/registrations', {
                 method: 'POST',
@@ -1329,6 +1379,22 @@
 
     async function cancelRegistration(regId) {
         if (!confirm('Bạn có chắc chắn muốn hủy đăng ký lớp tín chỉ này không?')) return;
+        if (isOfflineFallback) {
+            const reg = cachedRegistrations.find(r => r.id === regId);
+            if (reg && reg.status === 'Active') {
+                reg.status = 'Cancelled';
+                const course = cachedCourses.find(c => c.id === reg.courseId);
+                if (course) {
+                    course.registered = Math.max(0, course.registered - 1);
+                    course.remaining = Math.min(course.capacity, course.remaining + 1);
+                }
+                showToast('success', 'Đã hủy đăng ký thành công và trả lại 1 chỗ trống.');
+                renderCourseCatalog();
+                renderRegisteredTable();
+                renderCreditClasses();
+            }
+            return;
+        }
         try {
             const res = await fetch(`/registrations/${regId}`, { method: 'DELETE' });
             const data = await res.json();
@@ -1363,11 +1429,8 @@
     }
 
     // ================= INIT =================
-    (async () => {
-        await loadStudents();
-        await loadCourses();
-        await loadRegistrations();
-    })();
+    initFallbackImmediately();
+    Promise.all([loadStudents(), loadCourses(), loadRegistrations()]);
 </script>
 </body>
 </html>
