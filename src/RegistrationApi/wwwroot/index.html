@@ -705,10 +705,311 @@
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        /* ================= ICTU LOGIN SCREEN (100% MATCH) ================= */
+        .login-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 3000;
+            background: linear-gradient(135deg, #ecf1fc 0%, #f5f7fd 52%, #e9eefb 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-screen.hidden {
+            display: none;
+        }
+
+        .login-card {
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 14px 44px rgba(25, 55, 120, 0.08), 0 2px 10px rgba(25, 55, 120, 0.04);
+            width: 820px;
+            max-width: 95vw;
+            min-height: 390px;
+            padding: 26px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 720px) {
+            .login-card {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+        }
+
+        .login-brand-box {
+            background: #f2f5fc;
+            border-radius: 12px;
+            padding: 36px 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .login-logo-ring {
+            width: 118px;
+            height: 118px;
+            border-radius: 50%;
+            background: #ffffff;
+            padding: 3px;
+            box-shadow: 0 4px 16px rgba(13, 71, 161, 0.12);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-logo-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .login-uni-name {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: #0f2544;
+            line-height: 1.45;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 0.15px;
+        }
+
+        .login-portal-sub {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #6b7b93;
+            text-transform: uppercase;
+            letter-spacing: 0.25px;
+        }
+
+        .login-form-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 26px;
+            text-align: center;
+        }
+
+        .login-heading {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f2544;
+            letter-spacing: 0.3px;
+            margin-bottom: 22px;
+            text-transform: uppercase;
+        }
+
+        .login-desc {
+            font-size: 13px;
+            color: #7b889b;
+            margin-bottom: 24px;
+        }
+
+        .login-providers {
+            width: 100%;
+            max-width: 315px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-sso {
+            width: 100%;
+            height: 48px;
+            background: #ffffff;
+            border: 1px solid #d9e0ea;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .btn-sso:hover {
+            background: #f8fafd;
+            border-color: #b7c5d9;
+            box-shadow: 0 2px 8px rgba(15, 37, 68, 0.06);
+        }
+
+        .btn-sso:active {
+            transform: translateY(1px);
+        }
+
+        /* Account Picker Modal (when clicking Google / Microsoft) */
+        .sso-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 3100;
+            background: rgba(15, 23, 42, 0.35);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .sso-modal-backdrop.open {
+            display: flex;
+        }
+
+        .sso-modal {
+            background: #ffffff;
+            border-radius: 14px;
+            width: 390px;
+            max-width: 95vw;
+            box-shadow: 0 18px 44px rgba(15, 23, 42, 0.2);
+            overflow: hidden;
+            animation: slideIn 0.18s ease-out;
+        }
+
+        .sso-modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #edf0f5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sso-modal-title {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #0f2544;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .sso-modal-close {
+            background: transparent;
+            border: none;
+            font-size: 20px;
+            color: #64748b;
+            cursor: pointer;
+            line-height: 1;
+            padding: 2px 6px;
+        }
+
+        .sso-modal-list {
+            padding: 8px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .sso-account-item {
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 11px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.12s;
+        }
+
+        .sso-account-item:hover {
+            background: #f1f6fd;
+        }
+
+        .sso-account-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #dbeafe;
+            color: #1565c0;
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .sso-account-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #0f2544;
+        }
+
+        .sso-account-email {
+            font-size: 11.5px;
+            color: #64748b;
+        }
     </style>
 </head>
 <body>
 
+    <!-- ================= ICTU LOGIN SCREEN ================= -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <div class="login-brand-box">
+                <div class="login-logo-ring">
+                    <img class="login-logo-img" src="/ictu-logo.png?v=2" alt="Logo ICTU" />
+                </div>
+                <div class="login-uni-name">
+                    ĐẠI HỌC CÔNG NGHỆ THÔNG TIN &amp; TRUYỀN<br>THÔNG THÁI NGUYÊN
+                </div>
+                <div class="login-portal-sub">CỔNG THÔNG TIN ĐĂNG KÝ TÍN CHỈ</div>
+            </div>
+
+            <div class="login-form-box">
+                <h1 class="login-heading">ĐĂNG NHẬP TÀI KHOẢN</h1>
+                <p class="login-desc">Đăng nhập bằng tài khoản được nhà trường cấp</p>
+
+                <div class="login-providers">
+                    <button type="button" class="btn-sso" onclick="openSsoModal('Google')">
+                        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+                            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                        </svg>
+                        <span>Google</span>
+                    </button>
+
+                    <button type="button" class="btn-sso" onclick="openSsoModal('Microsoft')">
+                        <svg width="19" height="19" viewBox="0 0 23 23" aria-hidden="true">
+                            <rect x="1" y="1" width="10" height="10" fill="#F25022"/>
+                            <rect x="12" y="1" width="10" height="10" fill="#7FBA00"/>
+                            <rect x="1" y="12" width="10" height="10" fill="#00A4EF"/>
+                            <rect x="12" y="12" width="10" height="10" fill="#FFB900"/>
+                        </svg>
+                        <span>Microsoft</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Chooser Modal -->
+    <div class="sso-modal-backdrop" id="ssoModalBackdrop" onclick="if(event.target===this) closeSsoModal()">
+        <div class="sso-modal">
+            <div class="sso-modal-header">
+                <div class="sso-modal-title" id="ssoModalTitle">Chọn tài khoản ICTU</div>
+                <button type="button" class="sso-modal-close" onclick="closeSsoModal()">&times;</button>
+            </div>
+            <div class="sso-modal-list" id="ssoAccountList"></div>
+        </div>
+    </div>
+
+    <div id="portalApp" style="display:none;">
     <!-- ================= TOP HEADER ================= -->
     <header class="portal-header">
         <div class="header-left">
@@ -791,6 +1092,10 @@
                     <a class="dropdown-item" href="/swagger" target="_blank">Swagger UI (REST API) ↗</a>
                     <a class="dropdown-item" href="http://localhost:5002" target="_blank">Theo dõi chỗ Realtime (5002) ↗</a>
                     <a class="dropdown-item" href="http://localhost:15672" target="_blank">RabbitMQ Management ↗</a>
+                    <div class="dropdown-divider"></div>
+                    <button class="dropdown-item" onclick="logoutPortal()">
+                        <span style="color:#c62828; font-weight:600;">Đăng xuất</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -924,6 +1229,7 @@
 
     <!-- Toast Container -->
     <div class="toast-container" id="toastContainer"></div>
+    </div><!-- /#portalApp -->
 
 <script>
     // ================= STATE =================
@@ -1428,8 +1734,64 @@
         }
     }
 
+    // ================= LOGIN / LOGOUT FLOW =================
+    function openSsoModal(provider) {
+        const titleEl = document.getElementById('ssoModalTitle');
+        titleEl.textContent = `Đăng nhập bằng ${provider} (@ictu.edu.vn)`;
+
+        const listEl = document.getElementById('ssoAccountList');
+        const students = cachedStudents.length > 0 ? cachedStudents : FALLBACK_STUDENTS;
+        listEl.innerHTML = students.map(s => {
+            const initials = (s.fullName || 'SV').trim().split(/\s+/).pop().charAt(0).toUpperCase();
+            const email = `${String(s.id).toLowerCase()}@ictu.edu.vn`;
+            return `
+                <button type="button" class="sso-account-item" onclick="completeLogin('${escapeHtml(s.id)}', '${provider}')">
+                    <div class="sso-account-avatar">${escapeHtml(initials)}</div>
+                    <div>
+                        <div class="sso-account-name">${escapeHtml(s.id)} - ${escapeHtml(s.fullName)}</div>
+                        <div class="sso-account-email">${escapeHtml(email)}</div>
+                    </div>
+                </button>
+            `;
+        }).join('');
+
+        document.getElementById('ssoModalBackdrop').classList.add('open');
+    }
+
+    function closeSsoModal() {
+        document.getElementById('ssoModalBackdrop').classList.remove('open');
+    }
+
+    function completeLogin(studentId, provider) {
+        currentStudentId = studentId;
+        sessionStorage.setItem('ictu_logged_in_student', studentId);
+        closeSsoModal();
+        showPortalView();
+        renderStudentProfile();
+        renderRegisteredTable();
+        renderCreditClasses();
+        showToast('success', `Đăng nhập thành công qua ${provider}!`);
+    }
+
+    function showPortalView() {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('portalApp').style.display = 'block';
+    }
+
+    function logoutPortal() {
+        closeAllDropdowns();
+        sessionStorage.removeItem('ictu_logged_in_student');
+        document.getElementById('portalApp').style.display = 'none';
+        document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
     // ================= INIT =================
     initFallbackImmediately();
+    const savedStudent = sessionStorage.getItem('ictu_logged_in_student');
+    if (savedStudent) {
+        currentStudentId = savedStudent;
+        showPortalView();
+    }
     Promise.all([loadStudents(), loadCourses(), loadRegistrations()]);
 </script>
 </body>
