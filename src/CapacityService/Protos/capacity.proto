@@ -5,11 +5,13 @@ option csharp_namespace = "CapacityService.Grpc";
 package capacity;
 
 service Capacity {
-  rpc GetCourse         (GetCourseRequest)   returns (CourseReply);
-  rpc ListCourses       (ListCoursesRequest) returns (ListCoursesReply);
-  rpc CheckAvailability (CheckRequest)       returns (CheckReply);
-  rpc ReserveSeat       (SeatRequest)        returns (SeatReply);
-  rpc ReleaseSeat       (SeatRequest)        returns (SeatReply);
+  rpc GetCourse         (GetCourseRequest)         returns (CourseReply);
+  rpc ListCourses       (ListCoursesRequest)       returns (ListCoursesReply);
+  rpc CheckAvailability (CheckRequest)             returns (CheckReply);
+  rpc ReserveSeat       (SeatRequest)              returns (SeatReply);
+  rpc ReleaseSeat       (SeatRequest)              returns (SeatReply);
+  rpc ReleaseSeatsBatch (ReleaseSeatsBatchRequest) returns (ReleaseSeatsBatchReply);
+  rpc WatchSeatChanges  (WatchSeatsRequest)        returns (stream SeatChangedReply);
 }
 
 message GetCourseRequest   { int32 course_id = 1; }
@@ -37,4 +39,26 @@ message SeatReply {
   bool success = 1;
   string message = 2;
   int32 remaining = 3;
+}
+
+message ReleaseSeatsBatchRequest {
+  repeated int32 course_ids = 1;
+}
+
+message ReleaseSeatsBatchReply {
+  int32 released_count = 1;
+  string message = 2;
+}
+
+message WatchSeatsRequest {
+  int32 course_id = 1; // 0 = theo dõi tất cả các lớp học phần
+}
+
+message SeatChangedReply {
+  int32 course_id = 1;
+  int32 capacity = 2;
+  int32 registered = 3;
+  int32 remaining = 4;
+  string reason = 5;
+  string occurred_at_utc = 6;
 }

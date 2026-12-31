@@ -1,3 +1,6 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using CapacityService.Grpc;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -19,11 +22,26 @@ public class StudentsController : ControllerBase
         _capacity = capacity;
     }
 
+    /// <summary>
+    /// Minh họa lợi thế HTTP Caching của REST (Chương 4): gắn Cache-Control và ETag (hỗ trợ 304 Not Modified).
+    /// </summary>
     [HttpGet]
     public async Task<ActionResult<IEnumerable<StudentDto>>> GetAll(CancellationToken ct)
     {
         var students = await _db.Students.AsNoTracking().OrderBy(s => s.Id).ToListAsync(ct);
-        return Ok(students.Select(StudentDto.From));
+        var dtos = students.Select(StudentDto.From).ToArray();
+
+        var json = JsonSerializer.Serialize(dtos);
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(json)))[..16];
+        var etag = $"\"{hash}\"";
+
+        Response.Headers.CacheControl = "public, max-age=60";
+        Response.Headers.ETag = etag;
+
+        if (Request.Headers.IfNoneMatch.ToString() == etag)
+            return StatusCode(StatusCodes.Status304NotModified);
+
+        return Ok(dtos);
     }
 
     [HttpGet("{studentId}/registrations")]
@@ -38,8 +56,11 @@ public class StudentsController : ControllerBase
             .OrderByDescending(r => r.CreatedAt)
             .ToListAsync(ct);
 
-        // Lấy thông tin lớp (mã, tên) từ CapacityService bằng 1 lần gọi gRPC
-        var courses = (await _capacity.ListCoursesAsync(new ListCoursesRequest(), cancellationToken: ct))
+        // Lấy thông tin lớp (mã, tên) từ CapacityService bằng 1 lần gọi gRPC có deadline
+        var courses = (await _capacity.ListCoursesAsync(
+                new ListCoursesRequest(),
+                deadline: GrpcDefaults.DefaultDeadline(),
+                cancellationToken: ct))
             .Courses.ToDictionary(c => c.Id);
 
         return Ok(regs.Select(r =>
